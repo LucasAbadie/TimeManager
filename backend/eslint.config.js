@@ -34,5 +34,7 @@ module.exports = [
 
   // 4. Prettier configuration
   // This replaces "plugin:prettier/recommended" and MUST be the last element.
+
+  //this line is just for testing
   prettierConfig,
 ];
