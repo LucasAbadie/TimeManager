@@ -51,9 +51,7 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build with Docker Compose
-        uses: hoverkraft-tech/compose-action@b716db5b717cb9b81e391fe638e5aceaa2299e43
+        uses: docker/compose-action@v0
         with:
-          # the repository's docker-compose.yml is at the repository root
-          compose-file: "docker-compose.yml"
-          # use the action's 'command' input to run the build
+          # L'option "command" est valide pour cette action
           command: build
