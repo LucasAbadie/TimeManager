@@ -51,4 +51,5 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build with Docker Compose
+        # Utilise "docker compose" (avec un espace) au lieu de "docker-compose"
         run: docker compose build
