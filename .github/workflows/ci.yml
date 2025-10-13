@@ -50,9 +50,14 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build with Docker Compose
-        uses: docker/compose-action@v0
-        with:
-        # L'option "command" est valide pour cette action
-          compose-file: "docker-compose.yml"
-          command: build
+      - name: Build Docker images with basic commands
+        run: |
+          echo "Building the backend image..."
+          # Cette commande construit l'image Docker :
+          # -t mon-backend:latest  => Nomme l'image "mon-backend" avec le tag "latest"
+          # ./backend              => Indique que le Dockerfile se trouve dans le dossier "backend"
+          docker build -t mon-backend:latest ./backend
+
+          # Si vous avez d'autres services (ex: un frontend), ajoutez une autre commande ici
+          # echo "Building the frontend image..."
+          # docker build -t mon-frontend:latest ./frontend
