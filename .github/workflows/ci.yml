@@ -53,10 +53,10 @@ jobs:
       - name: Build Docker images with basic commands
         run: |
           echo "Building the backend image..."
-          # Cette commande construit l'image Docker :
+          # Cette commande construit l'image Doc../../backend/Dockerfile.devker :
           # -t mon-backend:latest  => Nomme l'image "mon-backend" avec le tag "latest"
           # ./backend              => Indique que le Dockerfile se trouve dans le dossier "backend"
-          docker build -t mon-backend:latest ./backend
+          docker build -t mon-backend:latest ../../backend/Dockerfile.dev
 
           # Si vous avez d'autres services (ex: un frontend), ajoutez une autre commande ici
           # echo "Building the frontend image..."
