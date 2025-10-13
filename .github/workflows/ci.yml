@@ -16,7 +16,7 @@ jobs:
   # Premier job : lint et tests du backend
   lint-and-test-backend:
     name: Lint & Test Backend
-    runs-on: self-hosted
+    runs-on: self-hosted  
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
       - name: Build with Docker Compose
         uses: hoverkraft-tech/compose-action@b716db5b717cb9b81e391fe638e5aceaa2299e43
         with:
-          compose-file: "../docker-compose.yml"
-        #with:
-        #  command: build
-        run: docker-compose build
+          # the repository's docker-compose.yml is at the repository root
+          compose-file: "docker-compose.yml"
+          # use the action's 'command' input to run the build
+          command: build
