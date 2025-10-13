@@ -1,7 +1,7 @@
 // app.test.js
 
 import request from "supertest";
-import app from "./app.js"; // Importez votre application Express
+import app from "./../app.js"; // Importez votre application Express
 
 describe("Tests pour l'API", () => {
 
