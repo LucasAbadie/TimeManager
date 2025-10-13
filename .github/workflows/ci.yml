@@ -16,7 +16,11 @@ jobs:
   # Premier job : lint et tests du backend
   lint-and-test-backend:
     name: Lint & Test Backend
+<<<<<<< HEAD
     runs-on: self-hosted
+=======
+    runs-on: ubuntu-latest
+>>>>>>> 5d9477bfd0337aa151f659c6737a4ff1a0a958c3
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -40,7 +44,11 @@ jobs:
   # Second job : build des images Docker
   build-docker-images:
     name: Build Docker Images
+<<<<<<< HEAD
     runs-on: self-hosted
+=======
+    runs-on: ubuntu-latest
+>>>>>>> 5d9477bfd0337aa151f659c6737a4ff1a0a958c3
     # Ce job ne démarrera que si 'lint-and-test-backend' a réussi
     needs: lint-and-test-backend
     steps:
