@@ -8,7 +8,7 @@ describe("Tests pour l'API", () => {
         .get("/")
         .expect("Content-Type", /json/)
         .expect(200);
-
+//this line is just for testing
       expect(response.body).toEqual({
         message: "Backend is running 🚀",
       });
