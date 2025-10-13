@@ -40,7 +40,7 @@ jobs:
   # Second job : build des images Docker
   build-docker-images:
     name: Build Docker Images
-    runs-on: docker compose build
+    runs-on: self-hosted
     # Ce job ne démarrera que si 'lint-and-test-backend' a réussi
     needs: lint-and-test-backend
     steps:
@@ -51,4 +51,4 @@ jobs:
         uses: docker/setup-buildx-action@v3
 
       - name: Build with Docker Compose
-        run: docker-compose build
+        run: docker compose build
