@@ -53,5 +53,6 @@ jobs:
       - name: Build with Docker Compose
         uses: docker/compose-action@v0
         with:
-          # L'option "command" est valide pour cette action
+        # L'option "command" est valide pour cette action
+          compose-file: "docker-compose.yml"
           command: build
