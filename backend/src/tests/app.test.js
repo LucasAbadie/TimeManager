@@ -1,10 +1,13 @@
-// On utilise require() car c'est un fichier .cjs (CommonJS)
-const request = require("supertest"); 
-const app = require("../app.js"); // Importez votre application Express
+// app.test.js
+
+import request from "supertest";
+import app from "../app.js"; // Importez votre application Express
 
 describe("Tests pour l'API", () => {
+
   // Test pour la route racine GET /
   describe("GET /", () => {
+
     test("devrait répondre avec un status 200 et un message JSON", async () => {
       const response = await request(app)
         .get("/")
@@ -16,5 +19,10 @@ describe("Tests pour l'API", () => {
         message: "Backend is running 🚀",
       });
     });
+
   });
+
+  // Vous pourriez ajouter d'autres tests ici, par exemple pour vos routes /users
+  // describe("GET /users", () => { ... });
+
 });
