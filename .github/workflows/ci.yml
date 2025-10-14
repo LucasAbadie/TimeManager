@@ -37,6 +37,19 @@ jobs:
       - name: Run tests
         run: npm run test --prefix backend
 
+      - name: Notify on failure
+      # La condition if: failure() est la clé !
+        if: failure()
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          status: "failure"
+          title: "❌ Les tests ont échoué !"
+          description: |
+            Le push de **${{ github.actor }}** a échoué.
+            Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          color: 0xff0000 # Rouge
+
   # lint et tests du frontend
   lint-and-test-frontend:
     name: Lint & Test Frontend
