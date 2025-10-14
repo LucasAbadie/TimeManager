@@ -7,5 +7,13 @@ module.exports = {
         database: process.env.POSTGRES_DB,
         host: process.env.POSTGRES_HOST,
         dialect: 'postgres'
+    },
+        test: {
+        username: "test_user",
+        password: "test_password",
+        database: "database_test",
+        host: "127.0.0.1",
+        dialect: "postgres",
+        logging: false 
     }
 }
