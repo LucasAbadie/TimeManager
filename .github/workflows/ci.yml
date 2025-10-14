@@ -75,14 +75,14 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build Docker images
-        run: |
-          uses: docker/build-push-action@v5 # This is the dedicated action
-          with:
-            context: ./backend # The build context directory
-            file: ./backend/Dockerfile.dev # Path to the Dockerfile
-            push: false # We only want to build, not push
-            tags: mon-backend:latest
+      - name: Build backend Docker image
+          # REMOVED the "run: |" line from here
+        uses: docker/build-push-action@v5 # "uses" is at the same level as "name"
+        with:
+          context: ./backend             # The build context directory
+          file: ./backend/Dockerfile.dev # Path to the Dockerfile
+          push: false                    # We only want to build, not push
+          tags: mon-backend:latest
 
 
           # echo "Building the backend image..."
