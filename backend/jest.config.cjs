@@ -1,3 +1,4 @@
+// jestconfig.cjs
 module.exports = {
   testEnvironment: 'node',
   clearMocks: true,
@@ -6,5 +7,6 @@ module.exports = {
   setupFilesAfterEnv: ['./tests/test-hook.cjs'],
   transform: {
     "^.+\\.js$": "babel-jest"
-  }
+  },
+  setupFiles: ["<rootDir>/jest.setup.js"],
 };
