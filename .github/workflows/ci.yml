@@ -98,6 +98,7 @@ jobs:
             Le push de **${{ github.actor }}** a échoué.
             Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           color: 0xff0000 # Rouge
+          
           # echo "Building the backend image..."
           # # Cette commande construit l'image Docker :
           # # -t mon-backend:latest  => Nomme l'image "mon-backend" avec le tag "latest"
