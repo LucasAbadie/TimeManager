@@ -13,7 +13,7 @@ on:
 
 # Liste des jobs à exécuter
 jobs:
-  # Job : lint et tests du backend
+  # lint et tests du backend
   lint-and-test-backend:
     name: Lint & Test Backend
     runs-on: self-hosted   
@@ -37,7 +37,7 @@ jobs:
       - name: Run tests
         run: npm run test --prefix backend
 
-  # NOUVEAU Job : lint et tests du frontend
+  # lint et tests du frontend
   lint-and-test-frontend:
     name: Lint & Test Frontend
     runs-on: self-hosted
@@ -50,18 +50,16 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          # Assurez-vous que le chemin est correct pour votre projet frontend
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install frontend dependencies
-        # Assurez-vous que le dossier de votre frontend s'appelle bien "frontend"
         run: npm install --prefix frontend
 
       - name: Run linter
         run: npm run lint --prefix frontend
 
       - name: Run tests
-        run: npm run test --prefix frontend
+        run: npm run test:ci --prefix frontend
 
   # Job : build des images Docker
   build-docker-images:
