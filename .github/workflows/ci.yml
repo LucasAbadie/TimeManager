@@ -77,7 +77,6 @@ jobs:
 
       - name: Build Docker images
         run: |
-          name: Build backend Docker image
           uses: docker/build-push-action@v5 # This is the dedicated action
           with:
             context: ./backend # The build context directory
