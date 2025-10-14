@@ -16,7 +16,7 @@ module.exports = {
         dialect: "postgres",
         logging: false 
     },
-    test: {
+    test_sqlite: {
         dialect: "sqlite",
         storage: ":memory:",
         logging: false,
