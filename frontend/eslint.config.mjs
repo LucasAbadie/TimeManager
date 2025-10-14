@@ -2,6 +2,7 @@ import nextPlugin from "@next/eslint-plugin-next";
 import js from "@eslint/js";
 import tseslint from "typescript-eslint";
 import prettier from "eslint-config-prettier";
+import jestPlugin from "eslint-plugin-jest";
 
 export default [
     // Base rules for JavaScript
@@ -62,6 +63,16 @@ export default [
             "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
             "no-console": "warn",
         },
+    },
+    {
+        // Applique ces règles uniquement aux fichiers de test
+        files: ['**/tests/**/*.js', '**/*.test.js', '**/*.spec.js'],
+        // Applique la configuration recommandée par le plugin Jest
+        ...jestPlugin.configs['flat/recommended'],
+        rules: {
+            ...jestPlugin.configs['flat/recommended'].rules,
+            // Vous pouvez ajouter ou surcharger des règles spécifiques à Jest ici si besoin
+        }
     },
 
     // Prettier integration (disables rules that conflict with Prettier)
