@@ -35,7 +35,7 @@ jobs:
         run: npm run lint --prefix backend
 
       - name: Run tests
-        run: npm run test --prefix backendd
+        run: npm run test --prefix backend
 #this line is for testing only
       - name: Notify on failure
       # La condition if: failure() est la clé !
@@ -72,7 +72,7 @@ jobs:
         run: npm run lint --prefix frontend
 
       - name: Run tests
-        run: npm run test:ci --prefix frontend
+        run: npm run test:ci --prefix frontendd
 
   # Job : build des images Docker
   build-docker-images:
