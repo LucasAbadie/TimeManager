@@ -72,7 +72,7 @@ jobs:
         run: npm run lint --prefix frontend
 
       - name: Run tests
-        run: npm run test:ci --prefix frontenddd
+        run: npm run test:ci --prefix frontendd
      
       - name: Notify on failure
       # La condition if: failure() est la clé !
