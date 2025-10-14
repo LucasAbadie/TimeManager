@@ -44,7 +44,7 @@ jobs:
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
           status: "failure"
-          title: "❌ Les tests ont échoué !"
+          title: "❌ Les tests ont échoué au niveau du backend !"
           description: |
             Le push de **${{ github.actor }}** a échoué.
             Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -81,7 +81,7 @@ jobs:
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
           status: "failure"
-          title: "❌ Les tests ont échoué !"
+          title: "❌ Les tests ont échoué au niveau du frontend !"
           description: |
             Le push de **${{ github.actor }}** a échoué.
             Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
@@ -109,6 +109,18 @@ jobs:
           push: false                    # We only want to build, not push
           tags: mon-backend:latest
 #this line is for testing only
+      - name: Notify on failure
+      # La condition if: failure() est la clé !
+        if: failure()
+        uses: sarisia/actions-status-discord@v1
+        with:
+          webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          status: "failure"
+          title: "❌ Les tests ont échoué au niveau du docker !"
+          description: |
+            Le push de **${{ github.actor }}** a échoué.
+            Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          color: 0xff0000 # Rouge
 
           # echo "Building the backend image..."
           # # Cette commande construit l'image Docker :
