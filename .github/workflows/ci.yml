@@ -75,22 +75,15 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Build backend Docker image
-          # REMOVED the "run: |" line from here
-        uses: docker/build-push-action@v5 # "uses" is at the same level as "name"
-        with:
-          context: ./backend             # The build context directory
-          file: ./backend/Dockerfile.dev # Path to the Dockerfile
-          push: false                    # We only want to build, not push
-          tags: mon-backend:latest
+      - name: Build Docker images
+        run: |
+          echo "Building the backend image..."
+          # Cette commande construit l'image Docker :
+          # -t mon-backend:latest  => Nomme l'image "mon-backend" avec le tag "latest"
+          # ./backend              => Indique que le Dockerfile se trouve dans le dossier "backend"
+          docker build -t mon-backend:latest -f backend/Dockerfile.dev ./backend
 
-          # echo "Building the backend image..."
-          # # Cette commande construit l'image Docker :
-          # # -t mon-backend:latest  => Nomme l'image "mon-backend" avec le tag "latest"
-          # # ./backend              => Indique que le Dockerfile se trouve dans le dossier "backend"
-          # docker build -t mon-backend:latest -f backend/Dockerfile.dev ./backend
-
-          # # Si vous avez d'autres services (ex: un frontend), ajoutez une autre commande ici
-          # echo "Building the frontend image..."
-          # # Assurez-vous que le chemin vers le Dockerfile du frontend est correct
-          # # docker build -t mon-frontend:latest -f frontend/dockerfile.dev ./frontend
+          # Si vous avez d'autres services (ex: un frontend), ajoutez une autre commande ici
+          echo "Building the frontend image..."
+          # Assurez-vous que le chemin vers le Dockerfile du frontend est correct
+          # docker build -t mon-frontend:latest -f frontend/dockerfile.dev ./frontend
