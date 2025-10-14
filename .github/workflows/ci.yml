@@ -13,10 +13,10 @@ on:
 
 # Liste des jobs à exécuter
 jobs:
-  # Premier job : lint et tests du backend
+  # Job : lint et tests du backend
   lint-and-test-backend:
     name: Lint & Test Backend
-    runs-on: self-hosted  
+    runs-on: self-hosted   
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -37,12 +37,38 @@ jobs:
       - name: Run tests
         run: npm run test --prefix backend
 
-  # Second job : build des images Docker
+  # NOUVEAU Job : lint et tests du frontend
+  lint-and-test-frontend:
+    name: Lint & Test Frontend
+    runs-on: self-hosted
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          # Assurez-vous que le chemin est correct pour votre projet frontend
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        # Assurez-vous que le dossier de votre frontend s'appelle bien "frontend"
+        run: npm install --prefix frontend
+
+      - name: Run linter
+        run: npm run lint --prefix frontend
+
+      - name: Run tests
+        run: npm run test --prefix frontend
+
+  # Job : build des images Docker
   build-docker-images:
     name: Build Docker Images
     runs-on: self-hosted
-    # Ce job ne démarrera que si 'lint-and-test-backend' a réussi
-    needs: lint-and-test-backend
+    # MODIFIÉ : Ce job ne démarrera que si les tests backend ET frontend ont réussi
+    needs: [lint-and-test-backend, lint-and-test-frontend]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -53,14 +79,12 @@ jobs:
       - name: Build Docker images with basic commands
         run: |
           echo "Building the backend image..."
-          # Cette commande construit l'image Doc../../backend/Dockerfile.devker :
+          # Cette commande construit l'image Docker :
           # -t mon-backend:latest  => Nomme l'image "mon-backend" avec le tag "latest"
           # ./backend              => Indique que le Dockerfile se trouve dans le dossier "backend"
           docker build -t mon-backend:latest -f backend/Dockerfile.dev ./backend
 
           # Si vous avez d'autres services (ex: un frontend), ajoutez une autre commande ici
-          # echo "Building the frontend image..."
-          # docker build -t mon-frontend:latest ./frontend
-
-          #this line is for testing purpose only
-          echo "Docker images built successfully!"
+          echo "Building the frontend image..."
+          # Assurez-vous que le chemin vers le Dockerfile du frontend est correct
+          # docker build -t mon-frontend:latest -f frontend/dockerfile.dev ./frontend
