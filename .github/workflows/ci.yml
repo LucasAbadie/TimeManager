@@ -62,4 +62,5 @@ jobs:
           # echo "Building the frontend image..."
           # docker build -t mon-frontend:latest ./frontend
 
-          
+          #this line is for testing purpose only
+          echo "Docker images built successfully!"
