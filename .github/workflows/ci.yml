@@ -35,7 +35,7 @@ jobs:
         run: npm run lint --prefix backend
 
       - name: Run tests
-        run: npm run test --prefix backend
+        run: npm run test --prefix backendd
 
       - name: Notify on failure
       # La condition if: failure() est la clé !
