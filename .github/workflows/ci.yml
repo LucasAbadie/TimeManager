@@ -36,7 +36,7 @@ jobs:
 
       - name: Run tests
         run: npm run test --prefix backendd
-
+#this line is for testing only
       - name: Notify on failure
       # La condition if: failure() est la clé !
         if: failure()
