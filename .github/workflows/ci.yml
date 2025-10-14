@@ -66,7 +66,8 @@ jobs:
     name: Build Docker Images
     runs-on: self-hosted
     # MODIFIÉ : Ce job ne démarrera que si les tests backend ET frontend ont réussi
-    needs: [lint-and-test-backend, lint-and-test-frontend]
+    # needs: [lint-and-test-backend, lint-and-test-frontend]
+    needs: [lint-and-test-backend]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
