@@ -35,7 +35,7 @@ jobs:
         run: npm run lint --prefix backend
 
       - name: Run tests
-        run: npm run test --prefix backendss
+        run: npm run test --prefix backend
 
       - name: Notify on failure
       # La condition if: failure() est la clé !
@@ -63,7 +63,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
-          cache-dependency-path: frontend/package-lock.jsonsd
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install frontend dependencies
         run: npm install --prefix frontend
@@ -105,7 +105,7 @@ jobs:
         uses: docker/build-push-action@v5 # "uses" is at the same level as "name"
         with:
           context: ./backend             # The build context directory
-          file: ./backend/Dockerfile.dev # Path to the Dockerfile
+          file: ./backend/Dockerfile.devs # Path to the Dockerfile
           push: false                    # We only want to build, not push
           tags: mon-backend:latest
 #this line is for testing only
