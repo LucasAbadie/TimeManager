@@ -67,7 +67,6 @@ jobs:
     runs-on: self-hosted
     # MODIFIÉ : Ce job ne démarrera que si les tests backend ET frontend ont réussi
     # needs: [lint-and-test-backend, lint-and-test-frontend]
-    #this line is for testing purpose only
     needs: [lint-and-test-backend]
     steps:
       - name: Checkout code
