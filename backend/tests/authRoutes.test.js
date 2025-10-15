@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import app from "../src/app.js";
 import db from "../models/index.cjs";
 
+let server;
 let accessToken;
 let cookie;
 const plainPassword = "password123";
