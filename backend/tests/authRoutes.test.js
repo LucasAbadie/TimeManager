@@ -8,6 +8,7 @@ let cookie;
 const plainPassword = "password123";
 
 beforeAll(async () => {
+  server = app.listen();
   await db.sequelize.sync({ force: true });
 });
 
@@ -34,6 +35,7 @@ beforeEach(async () => {
 
 afterAll(async () => {
   await db.sequelize.close();
+  server.close();
 });
 
 
