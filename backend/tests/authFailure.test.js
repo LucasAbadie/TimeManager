@@ -3,9 +3,11 @@ import bcrypt from "bcryptjs";
 import app from "../src/app.js";
 import db from "../models/index.cjs";
 
+let server;
 let accessToken;
 
 beforeAll(async () => {
+  server = app.listen();
   await db.sequelize.sync({ force: true });
 
   await db.User.destroy({ where: {} });
@@ -28,6 +30,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await db.sequelize.close();
+  server.close();
 });
 
 describe("User API - Negative tests", () => {
