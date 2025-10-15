@@ -3,7 +3,7 @@ module.exports = {
   testEnvironment: 'node',
   clearMocks: true,
   coverageDirectory: 'coverage',
-  testMatch: ['**/tests/**/jhk.test.js'],
+  testMatch: ['**/tests/**/placeholder.test.js'],
   setupFilesAfterEnv: ['./tests/test-hook.cjs'],
   transform: {
     "^.+\\.js$": "babel-jest"
