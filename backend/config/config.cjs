@@ -8,7 +8,7 @@ module.exports = {
         host: process.env.POSTGRES_HOST,
         dialect: 'postgres'
     },
-        test_postgresql: {
+        test: {
         username: "test_user",
         password: "test_password",
         database: "database_test",
@@ -16,7 +16,7 @@ module.exports = {
         dialect: "postgres",
         logging: false 
     },
-    test: {
+    test_postgresql: {
         dialect: "sqlite",
         storage: ":memory:",
         logging: false,
