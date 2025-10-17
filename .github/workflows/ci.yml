@@ -6,8 +6,6 @@ name: CI Pipeline
 on:
   # Se déclenche à chaque fois qu'un commit est poussé (push) sur les branches "main" et "dev".
   push:
-    branches: [ "main", "dev" ]
-  
   # Se déclenche également lorsqu'une pull request est ouverte ou mise à jour pour la branche "main" et "dev".
   pull_request:
     branches: [ "main", "dev" ]
