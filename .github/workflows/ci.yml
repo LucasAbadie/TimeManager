@@ -4,13 +4,13 @@ name: CI Pipeline
 # --- DÉCLENCHEURS ---
 # La section 'on' définit les événements qui déclencheront l'exécution de ce workflow.
 on:
-  # Se déclenche à chaque fois qu'un commit est poussé (push) sur la branche "KAN-21".
+  # Se déclenche à chaque fois qu'un commit est poussé (push) sur les branches "main" et "dev".
   push:
-    branches: [ "KAN-21" ]
+    branches: [ "main", "dev" ]
   
-  # Se déclenche également lorsqu'une pull request est ouverte ou mise à jour pour la branche "KAN-21".
+  # Se déclenche également lorsqu'une pull request est ouverte ou mise à jour pour la branche "main" et "dev".
   pull_request:
-    branches: [ "KAN-21" ]
+    branches: [ "main", "dev" ]
 
 # --- JOBS ---
 # La section 'jobs' liste l'ensemble des tâches à exécuter. Ces jobs peuvent s'exécuter en parallèle ou en série.
