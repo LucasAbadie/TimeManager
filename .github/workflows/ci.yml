@@ -1,6 +1,7 @@
 # Le nom du workflow. C'est ce qui apparaîtra dans l'onglet "Actions" de votre dépôt GitHub.
 name: CI Pipeline
 
+
 # --- DÉCLENCHEURS ---
 # La section 'on' définit les événements qui déclencheront l'exécution de ce workflow.
 on:
