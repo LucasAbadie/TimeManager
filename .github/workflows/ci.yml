@@ -1,55 +1,114 @@
-
+# Le nom du workflow. C'est ce qui apparaîtra dans l'onglet "Actions" de votre dépôt GitHub.
 name: CI Pipeline
 
-# Déclencheurs
+# --- DÉCLENCHEURS ---
+# La section 'on' définit les événements qui déclencheront l'exécution de ce workflow.
 on:
- 
+  # Se déclenche à chaque fois qu'un commit est poussé (push) sur la branche "KAN-21".
   push:
     branches: [ "KAN-21" ]
   
-  
+  # Se déclenche également lorsqu'une pull request est ouverte ou mise à jour pour la branche "KAN-21".
   pull_request:
     branches: [ "KAN-21" ]
 
-# Liste des jobs à exécuter
+# --- JOBS ---
+# La section 'jobs' liste l'ensemble des tâches à exécuter. Ces jobs peuvent s'exécuter en parallèle ou en série.
 jobs:
-  # lint et tests du backend
+  # --- JOB 1: LINT ET TESTS DU BACKEND ---
+  # Un identifiant unique pour le job.
   lint-and-test-backend:
+    # Le nom affiché dans l'interface GitHub pour ce job.
     name: Lint & Test Backend
-    runs-on: self-hosted   
+    # Ce job s'exécutera sur un "self-hosted runner", c'est-à-dire une machine que vous gérez vous-même,
+    # et non une machine virtuelle fournie par GitHub, dans notre cas un serveur
+    runs-on: self-hosted
+    
+    # La section 'services' permet de démarrer des conteneurs qui seront disponibles pour toutes les étapes du job.
+    # Utile pour créer des dépendances comme une base de données.
+    services:
+      # On définit un service nommé 'postgres'.
+      postgres:
+        # Utilise l'image Docker officielle de PostgreSQL version 13.
+        image: public.ecr.aws/docker/library/postgres:13
+        # Variables d'environnement pour configurer le conteneur PostgreSQL.
+        # Elles utilisent des "secrets" GitHub pour ne pas exposer d'informations sensibles dans le code.
+        env:
+          POSTGRES_USER: ${{ secrets.DB_USER }}
+          POSTGRES_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          POSTGRES_DB: ${{ secrets.DB }}
+        # Options pour vérifier que le service est bien démarré et prêt à accepter des connexions
+        # avant de lancer les étapes du job.
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        # Mappe le port 5432 du conteneur au port 5432 de l'hôte (le runner).
+        # Cela permet aux étapes du job de se connecter à la base de données sur 'localhost:5432'.
+        ports:
+          - 5432:5432
+    
+    # La section 'steps' contient la séquence d'actions à exécuter pour ce job.
     steps:
+      # Étape 1: Récupération du code
+      # Utilise une action pré-faite ('actions/checkout') pour cloner le code du dépôt sur le runner.
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Étape 2: Configuration de Node.js
+      # Utilise l'action 'setup-node' pour installer Node.js version 20.
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          # Active le cache pour les dépendances npm afin d'accélérer les exécutions futures.
           cache: 'npm'
+          # Spécifie le chemin du fichier 'package-lock.json' pour que le cache soit précis.
           cache-dependency-path: backend/package-lock.json
 
+      # Étape 3: Installation des dépendances du backend
+      # Exécute la commande 'npm install' dans le dossier 'backend'.
       - name: Install backend dependencies
         run: npm install --prefix backend
 
+      # Étape 4: Linter
+      # Exécute le script 'lint' défini dans le package.json du backend pour vérifier la qualité du code.
       - name: Run linter
         run: npm run lint --prefix backend
 
+      # Étape 5: Exécution des tests
       - name: Run tests
+        # Définit des variables d'environnement spécifiquement pour cette étape de test.
+        env:
+          DB_HOST: localhost # Se connecte à la BDD du service démarré plus haut
+          DB_PORT: 5432
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB }}
+          NODE_ENV: test
+          ACCESS_TOKEN_SECRET: "un-secret-different-pour-le-jeton-dacces-123"
+          REFRESH_TOKEN_SECRET: "un-autre-secret-encore-plus-different-pour-le-rafraichissement-456"
+        # Exécute le script 'test' du backend.
         run: npm run test --prefix backend
 
+      # Étape 6: Notification en cas d'échec
+      # La condition 'if: failure()' garantit que cette étape ne s'exécute que si l'une des étapes précédentes a échoué.
       - name: Notify on failure
         if: failure()
+        # Utilise une action de la marketplace pour envoyer une notification sur Discord via un webhook.
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
           status: "failure"
-          title: "❌ Les tests ont échoué au niveau du backend !"
+          title: "❌ Les tests ont échoués au niveau du backend !"
           description: |
             Le push de **${{ github.actor }}** a échoué.
             Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           color: 0xff0000 # Rouge
 
-  # lint et tests du frontend
+  # --- JOB 2: LINT ET TESTS DU FRONTEND ---
+  # Ce job est très similaire au premier mais pour la partie frontend. Il s'exécute en parallèle.
   lint-and-test-frontend:
     name: Lint & Test Frontend
     runs-on: self-hosted
@@ -62,6 +121,7 @@ jobs:
         with:
           node-version: '20'
           cache: 'npm'
+          # Le chemin du lockfile est différent, pour le frontend cette fois.
           cache-dependency-path: frontend/package-lock.json
 
       - name: Install frontend dependencies
@@ -71,57 +131,69 @@ jobs:
         run: npm run lint --prefix frontend
 
       - name: Run tests
+        # La commande 'test:ci' est souvent utilisée pour lancer les tests dans un mode non-interactif.
         run: npm run test:ci --prefix frontend
-     
+      
+      # Notification Discord en cas d'échec, similaire à celle du backend.
       - name: Notify on failure
         if: failure()
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
           status: "failure"
-          title: "❌ Les tests ont échoué au niveau du frontend !"
+          title: "❌ Les tests ont échoués au niveau du frontend !"
           description: |
             Le push de **${{ github.actor }}** a échoué.
             Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           color: 0xff0000 # Rouge
 
+  # --- JOB 3: CONSTRUCTION DES IMAGES DOCKER ---
   build-docker-images:
     name: Build Docker Images
     runs-on: self-hosted
-    # Ce job ne démarrera que si les tests backend ET frontend ont réussi
+    # La directive 'needs' est cruciale : elle indique que ce job ne doit commencer
+    # QUE si les jobs 'lint-and-test-backend' ET 'lint-and-test-frontend' ont tous les deux réussi.
     needs: [lint-and-test-backend, lint-and-test-frontend]
-    #needs: [lint-and-test-backend]
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # Étape 1: Configuration de Docker Buildx
+      # Buildx est un plugin Docker qui étend les capacités de build.
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      # Étape 2: Construction de l'image Docker du backend
+      # Utilise l'action 'build-push-action' pour gérer la construction de l'image.
       - name: Build backend Docker image
         uses: docker/build-push-action@v5
         with:
-          context: ./backend             
+          # Le contexte de build (où trouver les fichiers).
+          context: ./backend
+          # Le chemin vers le Dockerfile à utiliser.
           file: ./backend/Dockerfile.dev 
-          push: false                    
+          # push: false signifie que l'image est construite localement sur le runner mais n'est pas envoyée à un registre (comme Docker Hub).
+          push: false
+          # Le nom et le tag à donner à l'image construite.
           tags: mon-backend:latest
 
+      # Étape 3: Construction de l'image Docker du frontend
       - name: Build frontend Docker image
         uses: docker/build-push-action@v5
         with:
           context: ./frontend 
-          file: ./frontend/dockerfile.dev 
+          file: ./frontend/Dockerfile.dev 
           push: false
           tags: mon-frontend:latest
-
-
+          
+      # Étape 4: Notification Discord en cas d'échec de la construction Docker.
       - name: Notify on failure
         if: failure()
         uses: sarisia/actions-status-discord@v1
         with:
           webhook: ${{ secrets.DISCORD_WEBHOOK_URL }}
           status: "failure"
-          title: "❌ Les tests ont échoué au niveau du docker !"
+          title: "❌ Les tests ont échoués au niveau du docker !"
           description: |
             Le push de **${{ github.actor }}** a échoué.
             Consultez les détails ici : ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
