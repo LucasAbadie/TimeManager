@@ -1,14 +1,15 @@
 {
   "name": "backend",
+  "private": true,
   "version": "1.0.0",
   "type": "module",
   "description": "",
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "lint": "eslint .",
-    "test": "cross-env NODE_ENV=test NODE_OPTIONS='--experimental-vm-modules -r dotenv/config' npx jest --runInBand",
-    "dev": "nodemon server.js"
+    "dev": "nodemon server.js",
+    "lint": "eslint . --ext .js,.jsx,.cjs",
+    "lint:fix": "eslint . --ext .js,.jsx,.cjs --fix"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +18,7 @@
     "axios": "^1.12.2",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.2",
+    "ci": "^2.3.0",
     "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",

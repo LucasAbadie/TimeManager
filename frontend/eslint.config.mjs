@@ -1,80 +1,132 @@
 import nextPlugin from "@next/eslint-plugin-next";
-import js from "@eslint/js";
 import tseslint from "typescript-eslint";
-import prettier from "eslint-config-prettier";
-import jestPlugin from "eslint-plugin-jest";
+import globals from "globals";
+import base from "../eslint.config.mjs";
 
 export default [
-    // Base rules for JavaScript
-    js.configs.recommended,
+    ...base,
 
-    // Recommended rules for TypeScript
-    ...tseslint.configs.recommended,
+    // Files and folders to ignore (frontend specific)
+    {
+        ignores: ["**/.next/**", "**/out/**", "next-env.d.ts"],
+    },
 
-    // Next.js specific rules
+    // TypeScript configuration for ALL TypeScript files
+    {
+        files: ["**/*.{ts,tsx}"],
+        languageOptions: {
+            parser: tseslint.parser,
+            parserOptions: {
+                ecmaVersion: "latest",
+                sourceType: "module",
+                ecmaFeatures: {
+                    jsx: true,
+                },
+                project: "./tsconfig.json",
+                tsconfigRootDir: import.meta.dirname,
+            },
+        },
+        plugins: {
+            "@typescript-eslint": tseslint.plugin,
+        },
+        rules: {
+            ...tseslint.configs.recommended.rules,
+        },
+    },
+
+    // Next.js specific configuration
     {
         plugins: {
             "@next/next": nextPlugin,
         },
         rules: {
             ...nextPlugin.configs.recommended.rules,
+            ...nextPlugin.configs["core-web-vitals"].rules,
         },
     },
 
-    // Files and folders to ignore
+    // Configuration for all JavaScript/TypeScript files
     {
-        ignores: [
-            "**/node_modules/**",
-            "**/.next/**",
-            "**/out/**",
-            "**/build/**",
-            "**/dist/**",
-            "next-env.d.ts",
-            ".DS_Store",
-            "eslint.config.mjs",
-        ],
-    },
-
-    // Global project configuration
-    {
-        files: ["**/*.{js,jsx}"], // ✅ Applies only to your JS/JSX source files
+        files: ["**/*.{js,jsx,ts,tsx}"],
         languageOptions: {
             parserOptions: {
                 ecmaVersion: "latest",
                 sourceType: "module",
+                ecmaFeatures: {
+                    jsx: true,
+                },
             },
         },
         rules: {
-            "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
-            "no-console": "warn",
+            // Console - Error in frontend (should use proper logging)
+            "no-console": ["error", { allow: ["warn", "error"] }],
+
+            // Unused vars with better pattern
+            "no-unused-vars": "off", // Disabled for TypeScript
+            "@typescript-eslint/no-unused-vars": [
+                "warn",
+                {
+                    argsIgnorePattern: "^_",
+                    varsIgnorePattern: "^_",
+                    caughtErrorsIgnorePattern: "^_",
+                },
+            ],
+
+            // TypeScript specific rules
+            "@typescript-eslint/no-explicit-any": "warn",
+            "@typescript-eslint/explicit-module-boundary-types": "off",
+            "@typescript-eslint/no-non-null-assertion": "warn",
+            "@typescript-eslint/prefer-nullish-coalescing": "warn",
+            "@typescript-eslint/prefer-optional-chain": "warn",
+
+            // React best practices (if you install eslint-plugin-react)
+            // Uncomment when plugins are installed:
+            // "react/prop-types": "off", // TypeScript handles this
+            // "react/react-in-jsx-scope": "off", // Not needed in Next.js
+            // "react-hooks/rules-of-hooks": "error",
+            // "react-hooks/exhaustive-deps": "warn",
+
+            // Accessibility (if you install eslint-plugin-jsx-a11y)
+            // Uncomment when plugin is installed:
+            // "jsx-a11y/alt-text": "warn",
+            // "jsx-a11y/anchor-is-valid": "warn",
         },
     },
 
+    // Configuration for Jest test files
     {
-        files: ["**/*.{ts,tsx}"], // ✅ Applies only to your TS/TSX source files
+        files: [
+            "**/__tests__/**/*.{js,jsx,ts,tsx}",
+            "**/*.test.{js,jsx,ts,tsx}",
+            "**/*.spec.{js,jsx,ts,tsx}",
+            "**/jest.config.ts",
+            "**/jest.setup.ts",
+        ],
         languageOptions: {
+            parser: tseslint.parser,
             parserOptions: {
                 ecmaVersion: "latest",
                 sourceType: "module",
                 project: "./tsconfig.json",
+                tsconfigRootDir: import.meta.dirname,
+            },
+            globals: {
+                ...globals.browser, // Add DOM globals (document, window, etc.)
+                describe: "readonly",
+                it: "readonly",
+                test: "readonly",
+                expect: "readonly",
+                jest: "readonly",
+                beforeEach: "readonly",
+                afterEach: "readonly",
+                beforeAll: "readonly",
+                afterAll: "readonly",
             },
         },
         rules: {
-            "no-unused-vars": ["warn", { argsIgnorePattern: "^_" }],
-            "no-console": "warn",
+            // Disable no-console for tests
+            "no-console": "off",
+            "@typescript-eslint/no-explicit-any": "off",
         },
     },
-    {
-        // Applique ces règles uniquement aux fichiers de test
-        files: ['**/tests/**/*.js', '**/*.test.js', '**/*.spec.js'],
-        // Applique la configuration recommandée par le plugin Jest
-        ...jestPlugin.configs['flat/recommended'],
-        rules: {
-            ...jestPlugin.configs['flat/recommended'].rules,
-            // Vous pouvez ajouter ou surcharger des règles spécifiques à Jest ici si besoin
-        }
-    },
-
-    // Prettier integration (disables rules that conflict with Prettier)
-    prettier,
 ];

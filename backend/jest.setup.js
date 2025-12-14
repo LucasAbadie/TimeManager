@@ -1,5 +1,3 @@
-import dotenv from 'dotenv';
-
-dotenv.config({ path: './.env' });
-//require('dotenv').config({ path: '../.env' });
-//this line is for testing purposes only
+const path = require("path");
+// Charger le .env spécifique au backend (ce fichier est exécuté par Jest avant les tests)
+require("dotenv").config({ path: path.join(__dirname, ".env") });
